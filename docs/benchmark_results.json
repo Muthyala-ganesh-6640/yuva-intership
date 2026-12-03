@@ -1,0 +1,35 @@
+{
+  "total_generated": 2250000,
+  "total_extracted": 2250000,
+  "total_loaded": 2242843,
+  "total_quarantined": 7157,
+  "optimal_batch_size": 50000,
+  "batch_size_tuning": [
+    {
+      "batch_size": 2000,
+      "rows": 375000,
+      "duration_sec": 12.805,
+      "rows_per_sec": 29285.4
+    },
+    {
+      "batch_size": 10000,
+      "rows": 375000,
+      "duration_sec": 11.71,
+      "rows_per_sec": 32023.9
+    },
+    {
+      "batch_size": 50000,
+      "rows": 375000,
+      "duration_sec": 11.384,
+      "rows_per_sec": 32941.0
+    }
+  ],
+  "full_run_duration_sec": 79.14,
+  "full_run_duration_min": 1.32,
+  "sla_limit_sec": 1800,
+  "sla_headroom_pct": 95.6,
+  "throughput_rows_per_sec": 28430.6,
+  "duplicate_bookings": 0,
+  "max_reconciliation_diff_pct": 0.0,
+  "failed_reconciliations": 0
+}

@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: guwahati-hotel-dw
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hotel_etl}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hotel_etl_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-hotel_dw}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hotel_etl} -d ${POSTGRES_DB:-hotel_dw}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mock-api:
+    build: .
+    container_name: guwahati-reviews-api
+    command: ["uvicorn", "hotel_etl.mock_api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      HOTEL_DATA_DIR: /app/data
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health').raise_for_status()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  etl-runner:
+    build: .
+    container_name: guwahati-etl-runner
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-api:
+        condition: service_healthy
+    environment:
+      HOTEL_DW_DB_URL: postgresql+psycopg2://${POSTGRES_USER:-hotel_etl}:${POSTGRES_PASSWORD:-hotel_etl_pass}@postgres:5432/${POSTGRES_DB:-hotel_dw}
+      HOTEL_DATA_DIR: /app/data
+      HOTEL_REVIEWS_API_URL: http://mock-api:8000
+      HOTEL_ETL_BATCH_SIZE: ${HOTEL_ETL_BATCH_SIZE:-10000}
+      HOTEL_RECON_TOLERANCE_PCT: ${HOTEL_RECON_TOLERANCE_PCT:-0.1}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+    volumes:
+      - ./data:/app/data
+      - ./docs:/app/docs
+    command: ["python", "scripts/run_demo.py"]
+
+  airflow:
+    image: apache/airflow:2.10.3-python3.10
+    container_name: guwahati-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-api:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-hotel_etl}:${POSTGRES_PASSWORD:-hotel_etl_pass}@postgres:5432/${POSTGRES_DB:-hotel_dw}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PYTHONPATH: /opt/airflow/src
+      HOTEL_DW_DB_URL: postgresql+psycopg2://${POSTGRES_USER:-hotel_etl}:${POSTGRES_PASSWORD:-hotel_etl_pass}@postgres:5432/${POSTGRES_DB:-hotel_dw}
+      HOTEL_DATA_DIR: /opt/airflow/data
+      HOTEL_REVIEWS_API_URL: http://mock-api:8000
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./sql:/opt/airflow/sql
+      - ./data:/opt/airflow/data
+    command: standalone
+
+volumes:
+  pgdata:

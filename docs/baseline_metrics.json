@@ -1,0 +1,163 @@
+{
+  "total_generated": 450000,
+  "total_extracted": 450000,
+  "total_loaded": 448302,
+  "total_quarantined": 1698,
+  "etl_duration_sec": 20.82,
+  "throughput_rows_per_sec": 21614.6,
+  "idempotency_pre_counts": {
+    "fact_bookings": 163572,
+    "fact_room_inventory": 134910,
+    "fact_guest_stays": 104910,
+    "fact_reviews": 44910
+  },
+  "idempotency_post_counts": {
+    "fact_bookings": 163572,
+    "fact_room_inventory": 134910,
+    "fact_guest_stays": 104910,
+    "fact_reviews": 44910
+  },
+  "backfill_3day_loaded": 44845,
+  "duplicate_fact_keys": {
+    "fact_bookings": 0,
+    "fact_room_inventory": 0,
+    "fact_guest_stays": 0,
+    "fact_reviews": 0
+  },
+  "quarantine_breakdown": [
+    {
+      "source_table": "bookings",
+      "reason_code": "OUT_OF_RANGE_AMOUNT",
+      "cnt": 288
+    },
+    {
+      "source_table": "bookings",
+      "reason_code": "INVALID_DATE_RANGE",
+      "cnt": 284
+    },
+    {
+      "source_table": "bookings",
+      "reason_code": "ORPHAN_PROPERTY_REF",
+      "cnt": 264
+    },
+    {
+      "source_table": "bookings",
+      "reason_code": "NULL_PRIMARY_KEY",
+      "cnt": 257
+    },
+    {
+      "source_table": "bookings",
+      "reason_code": "UNKNOWN_CURRENCY",
+      "cnt": 232
+    },
+    {
+      "source_table": "bookings",
+      "reason_code": "DUPLICATE_IN_BATCH",
+      "cnt": 231
+    },
+    {
+      "source_table": "room_inventory",
+      "reason_code": "INVENTORY_SOLD_EXCEEDS_TOTAL",
+      "cnt": 66
+    },
+    {
+      "source_table": "guest_stays",
+      "reason_code": "NULL_PRIMARY_KEY",
+      "cnt": 33
+    },
+    {
+      "source_table": "guest_stays",
+      "reason_code": "ORPHAN_BOOKING_REF",
+      "cnt": 33
+    },
+    {
+      "source_table": "guest_stays",
+      "reason_code": "OUT_OF_RANGE_AMOUNT",
+      "cnt": 33
+    },
+    {
+      "source_table": "reviews",
+      "reason_code": "NULL_PRIMARY_KEY",
+      "cnt": 33
+    },
+    {
+      "source_table": "reviews",
+      "reason_code": "ORPHAN_BOOKING_REF",
+      "cnt": 33
+    },
+    {
+      "source_table": "reviews",
+      "reason_code": "OUT_OF_RANGE_RATING",
+      "cnt": 33
+    },
+    {
+      "source_table": "room_inventory",
+      "reason_code": "NEGATIVE_INVENTORY",
+      "cnt": 33
+    }
+  ],
+  "reconciliation_summary": [
+    {
+      "entity_name": "bookings",
+      "checks": 33,
+      "raw_rows": 181500,
+      "elig_rows": 179944,
+      "wh_rows": 179944,
+      "quar_rows": 1556,
+      "max_diff_pct": 0.0,
+      "failed_checks": 0
+    },
+    {
+      "entity_name": "guest_stays",
+      "checks": 33,
+      "raw_rows": 115500,
+      "elig_rows": 115401,
+      "wh_rows": 115401,
+      "quar_rows": 99,
+      "max_diff_pct": 0.0,
+      "failed_checks": 0
+    },
+    {
+      "entity_name": "reviews",
+      "checks": 33,
+      "raw_rows": 49500,
+      "elig_rows": 49401,
+      "wh_rows": 49401,
+      "quar_rows": 99,
+      "max_diff_pct": 0.0,
+      "failed_checks": 0
+    },
+    {
+      "entity_name": "room_inventory",
+      "checks": 33,
+      "raw_rows": 148500,
+      "elig_rows": 148401,
+      "wh_rows": 148401,
+      "quar_rows": 99,
+      "max_diff_pct": 0.0,
+      "failed_checks": 0
+    }
+  ],
+  "guest_deduplication": {
+    "raw_ids": 35013,
+    "golden_guests": 4000
+  },
+  "currency_mix_bookings": [
+    {
+      "currency_orig": "INR",
+      "cnt": 122672,
+      "total_inr": 3513335622.11
+    },
+    {
+      "currency_orig": "USD",
+      "cnt": 40900,
+      "total_inr": 1546030359.55
+    }
+  ],
+  "alerts_logged": 462,
+  "dq_checks": {
+    "total": 1056,
+    "passed": 594,
+    "flagged": 462
+  }
+}
